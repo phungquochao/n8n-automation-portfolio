@@ -11,8 +11,8 @@ Email khách gửi đến lẫn lộn (khiếu nại, hỏi giá, việc khác).
 
 Phần ghi Sheets + gửi Telegram được tách thành sub-workflow riêng để workflow chính gọn và dễ sửa.
 
-![Workflow chính](images/canvas-chinh.png)
-![Sub-workflow](images/canvas-sub.png)
+![Workflow chính](canvas-chinh.png)
+![Sub-workflow](canvas-sub.png)
 
 ## Công cụ
 Gmail Trigger · Edit Fields · Google Gemini · Execute Workflow (sub-workflow) · Google Sheets · Telegram · Error Workflow
@@ -21,8 +21,8 @@ Gmail Trigger · Edit Fields · Google Gemini · Execute Workflow (sub-workflow)
 - Mỗi email mới được tóm tắt, phân loại và ghi vào Sheets trong vài giây
 - Telegram báo ngay kèm loại email
 
-![Telegram](images/telegram.png)
-![Google Sheets](images/sheets.png)
+![Telegram](telegram.png)
+![Google Sheets](sheets.png)
 
 ## Khó khăn & cách giải quyết
 - **Gemini trả về JSON dạng chuỗi chữ** → dùng `JSON.parse()` để lấy từng trường.
