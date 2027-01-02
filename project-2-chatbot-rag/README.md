@@ -22,10 +22,10 @@ Form Trigger · Chat Trigger · AI Agent · Google Gemini (Chat Model + Embeddin
 - Câu hỏi không có trong tài liệu (trả góp, COD, giao quốc tế) → trả lời "chưa có thông tin", không bịa
 
 **Trước RAG** – trả lời chung chung theo Shopee/Lazada:
-![Trước RAG](truoc-rag.webp)
+![Trước RAG](truoc.webp)
 
 **Sau RAG** – trả lời đúng chính sách, câu không có trong tài liệu thì nói chưa có thông tin:
-![Sau RAG](sau-rag.webp)
+![Sau RAG](sau.webp)
 
 ## Khó khăn & bài học
 - **Bot trả lời "không có thông tin" cho mọi câu** → kho dữ liệu trống do chạy sai trigger. Bài học: kiểm tra dữ liệu đã nạp trước khi sửa prompt.
