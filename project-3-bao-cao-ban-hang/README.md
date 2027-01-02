@@ -19,7 +19,7 @@ Schedule Trigger · Google Sheets · Summarize · Aggregate · Edit Fields · Go
 - Báo cáo tự đến hộp thư đúng lịch, không cần thao tác
 - Số liệu khớp 100% với tính tay (tuần 51: 20.350.000đ → tuần 52: 24.740.000đ, +21,6%)
 - Báo cáo nêu cả tín hiệu xấu: quần jean giảm 50%
-- Lúc test đặt lịch chạy 2 phút/lần; khi chạy thật đặt hàng tuần, thứ Hai, 8h.
+- Chạy thật đặt hàng tuần, thứ Hai, 7h.
 
 ![Email báo cáo](email.png)
 
