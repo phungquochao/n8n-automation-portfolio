@@ -1,0 +1,250 @@
+{
+  "name": "Day22-Project 1 tách ra thành sub workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f48c015d-b092-4743-8127-63d9bcd495a7",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "H6Os7TXYYw3ovTGO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "84555353-f47c-4614-803d-a23b1afabfd7",
+              "name": "ngay",
+              "value": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "2cb76283-b6ab-4ddc-9292-b9064fd06b3a",
+              "name": "nguoi_gui",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "aed7620a-1c02-423b-b70a-1632d4c49740",
+              "name": "tieu_de",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "3febf266-94b9-4cca-b43a-d2ef3f89dba9",
+              "name": "noi_dung",
+              "value": "={{ $json.snippet || '(không có nội dung)' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        320,
+        0
+      ],
+      "id": "43527488-60bf-48d4-a54a-6bb62477df65",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Đọc email sau và trả về JSON đúng định dạng:\n{\"tom_tat\": \"tóm tắt 1-2 câu tiếng Việt\", \"phan_loai\": \"Khiếu nại\" hoặc \"Hỏi giá\" hoặc \"Khác\"}\nNếu nội dung quá ngắn thì tóm tắt đúng những gì có, không thêm ý.\nTiêu đề: {{ $json.tieu_de }}\nNội dung: {{ $json.noi_dung }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        0
+      ],
+      "id": "4b53a3c9-f213-49ac-be4d-0852ba060fa4",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HzJOxOBXt8WlkeOd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "w2Hubs8qaPCeVnGG",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/w2Hubs8qaPCeVnGG",
+          "cachedResultName": "Day22-sub gửi thông báo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ngay": "={{ $('Edit Fields').item.json.ngay }}",
+            "nguoi_gui": "={{ $('Edit Fields').item.json.nguoi_gui }}",
+            "tieu_de": "={{ $('Edit Fields').item.json.tieu_de }}",
+            "noi_dung": "={{ $('Edit Fields').item.json.noi_dung }}",
+            "tom_tat": "={{ JSON.parse($json.content.parts[0].text).tom_tat }}",
+            "phan_loại": "={{ JSON.parse($json.content.parts[0].text).phan_loai }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ngay",
+              "displayName": "ngay",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nguoi_gui",
+              "displayName": "nguoi_gui",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tieu_de",
+              "displayName": "tieu_de",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "noi_dung",
+              "displayName": "noi_dung",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tom_tat",
+              "displayName": "tom_tat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "phan_loại",
+              "displayName": "phan_loại",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        960,
+        0
+      ],
+      "id": "a1e48a6a-8bef-4f10-b2db-9112a5973159",
+      "name": "Call 'Day22-sub gửi thông báo'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Call 'Day22-sub gửi thông báo'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9d039840-e3cd-4edc-ab76-a3b0e62dc73e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fdc7994b2a0400a61ae00092755e9b54852035fb92fd058aa3e1433157012387"
+  },
+  "nodeGroups": [],
+  "id": "WUdTaYPBUqYQmczP",
+  "tags": []
+}

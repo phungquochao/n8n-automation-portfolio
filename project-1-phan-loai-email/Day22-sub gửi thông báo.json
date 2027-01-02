@@ -1,0 +1,213 @@
+{
+  "name": "Day22-sub gửi thông báo",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "ngay"
+            },
+            {
+              "name": "nguoi_gui"
+            },
+            {
+              "name": "tieu_de"
+            },
+            {
+              "name": "noi_dung"
+            },
+            {
+              "name": "tom_tat"
+            },
+            {
+              "name": "phan_loại"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5eabd7b3-e133-47e3-b086-348c7099e419",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1tN1dM5F_1zXccJayiFj5zhRhcVXgd_GjIkCx0Zc1vlI",
+          "mode": "list",
+          "cachedResultName": "Email 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tN1dM5F_1zXccJayiFj5zhRhcVXgd_GjIkCx0Zc1vlI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uNZlowQ5oQ4h-PKZLbNoMjETAFXISEosn83Vu4jt7zY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ngay": "={{ $json.ngay }}",
+            "nguoi_gui": "={{ $json.nguoi_gui }}",
+            "tieu_de": "={{ $json.tieu_de }}",
+            "noi_dung": "={{ $json.noi_dung }}",
+            "tom_tat": "={{ $json.tom_tat }}",
+            "phan_loai": "={{ $json['phan_loại'] }}"
+          },
+          "matchingColumns": [
+            "noi_dung"
+          ],
+          "schema": [
+            {
+              "id": "ngay",
+              "displayName": "ngay",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nguoi_gui",
+              "displayName": "nguoi_gui",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tieu_de",
+              "displayName": "tieu_de",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "noi_dung",
+              "displayName": "noi_dung",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tom_tat",
+              "displayName": "tom_tat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phan_loai",
+              "displayName": "phan_loai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "e75fe636-e7cf-4b45-b6d6-8be039634c29",
+      "name": "Append row in sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xeX7VLEF8Aj51AzE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHAT_ID",
+        "text": "=📩 Email mới - {{ $json.phan_loai }}\nTừ: {{ $json.nguoi_gui }}\nTiêu đề: {{ $json.tieu_de }}\nTóm tắt: {{ $json.tom_tat }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -16
+      ],
+      "id": "c31cf06c-2e63-4b47-a5a0-4f2ed0061c86",
+      "name": "Send a text message",
+      "webhookId": "7e8c1a2d-1a61-49d2-a390-34d6d1761ce4",
+      "credentials": {
+        "telegramApi": {
+          "id": "BHpbhgQrCVl9ic0l",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fba9e5f3-0a39-4500-92db-4a7cc7232c56",
+  "meta": {
+    "instanceId": "fdc7994b2a0400a61ae00092755e9b54852035fb92fd058aa3e1433157012387"
+  },
+  "nodeGroups": [],
+  "id": "w2Hubs8qaPCeVnGG",
+  "tags": []
+}
