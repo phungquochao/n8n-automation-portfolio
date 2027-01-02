@@ -1,0 +1,305 @@
+{
+  "name": "Day24-banhang",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        0
+      ],
+      "id": "87344f15-4294-4051-92fb-9b2ead5c0dd9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1idNS2kCLI_bs_nA-thhsyZNHotDq6PU3hiRTkRE_vM8",
+          "mode": "list",
+          "cachedResultName": "bán hàng",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1idNS2kCLI_bs_nA-thhsyZNHotDq6PU3hiRTkRE_vM8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1idNS2kCLI_bs_nA-thhsyZNHotDq6PU3hiRTkRE_vM8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        0
+      ],
+      "id": "1999b1b9-bd93-4256-ac63-5781115d0b2d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xeX7VLEF8Aj51AzE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "doanh_thu"
+            },
+            {
+              "aggregation": "sum",
+              "field": "so_luong"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "tuan",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "0ae2e792-0e37-4d83-967d-0d4c9765e11c",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {
+          "includeBinaries": false
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        592,
+        0
+      ],
+      "id": "9b580b73-e352-470f-b0f1-1916a33202cd",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6b6cb06-915c-423f-8be6-a5e248ca4d78",
+              "name": "tong_tuan_truoc",
+              "value": "={{ $json.data[$json.data.length - 2].sum_doanh_thu }}",
+              "type": "number"
+            },
+            {
+              "id": "f733362c-6a90-455a-badf-3f75c0e0f825",
+              "name": "tong_tuan_nay",
+              "value": "={{ $json.data[$json.data.length - 1].sum_doanh_thu }}",
+              "type": "number"
+            },
+            {
+              "id": "5a7c83b6-e023-4170-8e44-e525affcc4ba",
+              "name": "thay_doi_pct",
+              "value": "={{ (($json.data[$json.data.length - 1].sum_doanh_thu - $json.data[$json.data.length - 2].sum_doanh_thu) / $json.data[$json.data.length - 2].sum_doanh_thu * 100).toFixed(1) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        752,
+        0
+      ],
+      "id": "0ba22c86-5647-4923-9293-e12320c4efe2",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Bạn là trợ lý phân tích bán hàng. Viết báo cáo tuần ngắn gọn bằng tiếng Việt.\nSố liệu (đã tính sẵn, không tự tính lại tổng):\n- Tổng doanh thu tuần trước: {{ $json.tong_tuan_truoc }} đ\n- Tổng doanh thu tuần này: {{ $json.tong_tuan_nay }} đ\n- Thay đổi: {{ $json.thay_doi_pct }}%\nChi tiết từng đơn: {{ JSON.stringify($('Get row(s) in sheet').all().map(i => i.json)) }}\nKhông dùng markdown, không dùng dấu **.Viết văn bản thường, xuống dòng giữa các mục.\nTối đa 150 chữ\nYêu cầu (mỗi mục 1-2 câu):\n1) Tổng quan doanh thu\n2) Sản phẩm TĂNG mạnh nhất\n3) Sản phẩm GIẢM mạnh nhất (bắt buộc phải có)\n4) 2 gợi ý hành động\nKhông viết tiêu đề ở đầu"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        0
+      ],
+      "id": "4e0f56e7-909d-475e-aeca-adfae3ddd33f",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HzJOxOBXt8WlkeOd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        96,
+        176
+      ],
+      "id": "07a8275b-3e1f-4f10-9697-0cf6447ddf5f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=Báo cáo bán hàng tuần {{ $('Summarize').last().json.tuan }}",
+        "emailType": "text",
+        "message": "=Chào anh Hào, chúng tôi xin gửi anh báo cáo bán hàng tuần này \n\n{{ $json.content.parts[0].text }}\n\nthân mến, Huy",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "adda6987-d062-4382-8766-9e15fb82c8c0",
+      "name": "Send a message",
+      "webhookId": "4e3a6cab-2036-47fc-bc2a-7b3f67770f0b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "H6Os7TXYYw3ovTGO",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "RDqAHl0TI7vxIIWC"
+  },
+  "versionId": "a0988639-fbe5-48e6-92b8-d9caf0c26524",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fdc7994b2a0400a61ae00092755e9b54852035fb92fd058aa3e1433157012387"
+  },
+  "nodeGroups": [],
+  "id": "hb7mqL9nAw7Cn1jA",
+  "tags": []
+}
